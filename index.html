@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Health Guru</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+
+<body id="body" class="bg-gray-100 text-black transition-all">
+
+  <!-- HEADER -->
+  <div class="flex justify-between items-center p-4 bg-blue-600 text-white shadow">
+    <h1 class="text-xl font-bold flex items-center gap-2">
+      🩺 Health Guru
+    </h1>
+
+    <button onclick="toggleDarkMode()"
+      class="bg-white text-black px-3 py-1 rounded">
+      🌙 Dark Mode
+    </button>
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div class="bg-red-100 text-red-700 text-center p-2 text-sm">
+    ⚠️ This platform is not a substitute for professional medical advice. Consult a licensed doctor.
+  </div>
+
+  <!-- MAIN -->
+  <div class="max-w-2xl mx-auto p-4">
+
+    <!-- SYMPTOMS LIST -->
+    <div class="bg-white p-4 rounded shadow mb-4">
+      <h2 class="font-semibold mb-2">Select Symptoms:</h2>
+
+      <div id="symptomList" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="bg-white p-4 rounded shadow mb-4">
+      <textarea id="symptoms" class="w-full border p-2 rounded"
+        placeholder="Or type symptoms..."></textarea>
+
+      <button onclick="analyzeSymptoms()"
+        class="mt-3 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
+        Analyze
+      </button>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results"></div>
+
+  </div>
+
+<script>
+
+// PREDEFINED SYMPTOMS
+const predefinedSymptoms = [
+  "fever", "headache", "cough", "body pain",
+  "fatigue", "sneezing", "stomach pain",
+  "vomiting", "chest pain", "breathing difficulty"
+];
+
+// LOAD SYMPTOMS BUTTONS
+const symptomList = document.getElementById("symptomList");
+
+predefinedSymptoms.forEach(symptom => {
+  const btn = document.createElement("button");
+  btn.innerText = symptom;
+  btn.className = "bg-blue-100 px-3 py-1 rounded hover:bg-blue-200";
+
+  btn.onclick = () => {
+    const input = document.getElementById("symptoms");
+    input.value += input.value ? ", " + symptom : symptom;
+  };
+
+  symptomList.appendChild(btn);
+});
+
+// DISEASE DATA
+const diseases = [
+  { name: "Flu", symptoms: ["fever","headache","body pain"], explanation: "Viral infection" },
+  { name: "Cold", symptoms: ["cough","sneezing"], explanation: "Mild infection" },
+  { name: "COVID-19", symptoms: ["fever","cough","fatigue"], explanation: "Respiratory illness" }
+];
+
+// DARK MODE
+function toggleDarkMode() {
+  const body = document.getElementById("body");
+
+  body.classList.toggle("bg-gray-900");
+  body.classList.toggle("text-white");
+}
+
+// ANALYZE
+function analyzeSymptoms() {
+  const input = document.getElementById("symptoms").value.toLowerCase();
+
+  if (!input) {
+    alert("Enter symptoms!");
+    return;
+  }
+
+  const inputSymptoms = input.split(/,|\s+/);
+  const resultsDiv = document.getElementById("results");
+
+  resultsDiv.innerHTML = "";
+
+  let found = false;
+
+  diseases.forEach(d => {
+    let score = 0;
+
+    inputSymptoms.forEach(s => {
+      if (d.symptoms.includes(s.trim())) score++;
+    });
+
+    if (score > 0) {
+      found = true;
+
+      resultsDiv.innerHTML += `
+        <div class="bg-white text-black p-4 mt-3 rounded shadow fade-in">
+          <b>${d.name}</b><br>
+          ${d.explanation}<br>
+          Confidence: ${score * 30}%
+        </div>
+      `;
+    }
+  });
+
+  if (!found) {
+    resultsDiv.innerHTML = `
+      <div class="bg-yellow-100 p-3 rounded mt-3 fade-in">
+        No match found. Try symptoms like "fever cough".
+      </div>
+    `;
+  }
+
+  // Suggestions
+  resultsDiv.innerHTML += getSuggestions(inputSymptoms);
+
+  // Emergency
+  resultsDiv.innerHTML += checkEmergency(inputSymptoms);
+}
+
+// SUGGESTIONS
+function getSuggestions(symptoms) {
+  let output = "";
+
+  if (symptoms.includes("fever")) {
+    output += `
+      <div class="bg-green-100 p-3 rounded mt-3 fade-in">
+        Fever Care:<br>
+        • Paracetamol (general use)<br>
+        • Drink water<br>
+        • Rest well
+      </div>
+    `;
+  }
+
+  if (symptoms.includes("cough")) {
+    output += `
+      <div class="bg-green-100 p-3 rounded mt-3 fade-in">
+        Cough Care:<br>
+        • Honey + warm water<br>
+        • Ginger tea<br>
+        • Steam inhalation
+      </div>
+    `;
+  }
+
+  return output;
+}
+
+// EMERGENCY
+function checkEmergency(symptoms) {
+  if (symptoms.includes("chest") || symptoms.includes("breathing")) {
+    return `
+      <div class="bg-red-200 p-3 mt-3 rounded fade-in">
+        ⚠️ EMERGENCY: Seek immediate medical attention!
+      </div>
+    `;
+  }
+  return "";
+}
+
+</script>
+
+</body>
+</html>
